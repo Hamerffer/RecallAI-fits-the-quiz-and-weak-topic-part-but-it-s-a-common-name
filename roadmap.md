@@ -107,14 +107,16 @@ Chalane ke liye: `npm run ingest -- data/notes.pdf` aur `npm run ask -- "sawal"`
 **Done jab:** 3 jawab sahi page ke saath aayein aur 2 par "Notes mein nahi mila" aaye.
 
 ### Phase 2: Web app
-- [ ] Next.js app banao aur Phase 1 ka code `lib/` mein le jao
-- [ ] API routes Node runtime par chalao (edge par nahi), kyunki `pg` ko Node chahiye
-- [ ] `lib/db.ts` mein ek hi `Pool` banao aur dev mode mein use `globalThis` par rakho, taaki hot reload par naye connections na bante rahein
-- [ ] PDF upload aur chat screen banao
-- [ ] Kai PDFs ka support do
-- [ ] Jawab ke saath file, page aur source text dikhao
-- [ ] Scanned PDF, khaali PDF aur rate limit par saaf error do
-- [ ] API key sirf server par use karo, browser mein nahi
+- [x] Next.js app banao aur Phase 1 ka code `lib/` mein le jao
+- [x] API routes Node runtime par chalao (edge par nahi), kyunki `pg` ko Node chahiye
+- [x] `lib/db.ts` mein ek hi `Pool` banao aur dev mode mein use `globalThis` par rakho, taaki hot reload par naye connections na bante rahein
+- [x] PDF upload aur chat screen banao
+- [x] Kai PDFs ka support do
+- [x] Jawab ke saath file, page aur source text dikhao
+- [x] Scanned PDF, khaali PDF aur rate limit par saaf error do
+- [x] API key sirf server par use karo, browser mein nahi
+
+Chalane ke liye: `npm run dev`, phir http://localhost:3000 kholo.
 
 **Done jab:** app restart ke baad bhi purane notes par jawab de.
 
@@ -186,3 +188,4 @@ Chalane ke liye: `npm run ingest -- data/notes.pdf` aur `npm run ask -- "sawal"`
 |---|---|---|---|
 | 2026-12-26 | Phase 0 poora: Docker mein Postgres + pgvector, `chunks` table, `npm run check` pass (LLM, embedding size 768, `SELECT 1`) | `vector` extension `db:push` se banti hai; Windows Postgres 5432 par hai, isliye 5433 | `.env` mein `GEMINI_API_KEY` khaali tha, 403 `PERMISSION_DENIED` aaya. Key daalne ke baad theek |
 | 2026-12-26 | Phase 1: `lib/gemini.ts`, `lib/ingest.ts`, `lib/rag.ts`, `ingest`/`ask` scripts, `tests/questions.csv`. Test PDF (5 pages) se 10 chunks; 5 test sawal sahi (3 sahi page ke saath, 2 par "Notes mein nahi mila") | Delete + insert ek transaction mein rakho; embedding pehle banao taaki fail hone par purani rows bachi rahein. Notes wale sawalon ka distance ~0.23-0.33, bahar wale ~0.47+ | Model kabhi source ko `([file, page 3])` likhta hai, extra brackets ke saath. Sirf dikhne ki baat hai |
+| 2026-12-26 | Phase 2: Next.js 16 isi project mein, `/api/upload` aur `/api/chat` routes, chat screen (sources ke saath), `lib/http.ts` se saaf errors. Server restart ke baad bhi purane notes par sahi jawab | Upload ko temp file ki zaroorat nahi, bytes seedha `ingestPdf` ko do. "Notes mein nahi mila" par sources mat dikhao, woh unrelated chunks hote hain | Next ne pehle build par `tsconfig.json` khud badla (normal hai). `npm install` ne 4 moderate vulnerabilities batayi, `audit fix --force` nahi chalaya |
