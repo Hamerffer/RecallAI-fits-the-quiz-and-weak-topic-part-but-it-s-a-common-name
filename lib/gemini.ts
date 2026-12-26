@@ -39,3 +39,13 @@ export async function generate(prompt: string): Promise<string> {
   const res = await ai.models.generateContent({ model: process.env.GEMINI_MODEL!, contents: prompt });
   return res.text ?? "";
 }
+
+// Asks for JSON shaped by `schema` (JSON Schema). The caller must still check the values.
+export async function generateJson<T>(prompt: string, schema: object): Promise<T> {
+  const res = await ai.models.generateContent({
+    model: process.env.GEMINI_MODEL!,
+    contents: prompt,
+    config: { responseMimeType: "application/json", responseJsonSchema: schema },
+  });
+  return JSON.parse(res.text ?? "null") as T;
+}

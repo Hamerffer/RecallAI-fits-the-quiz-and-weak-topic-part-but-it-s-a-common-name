@@ -49,5 +49,33 @@ form input {
 }
 form input:focus { border-color: #6b6b6b; }
 form input::placeholder { color: #8e8e8e; }
+/* Tabs */
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+.tabs button { padding: 8px 18px; background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
+.tabs button.active { background: var(--surface); color: var(--text); }
+
+/* Quiz */
+.quiz > button, .memory button { padding: 10px 22px; margin-top: 12px; }
+fieldset.question { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; }
+fieldset.question legend { padding: 0 6px; font-weight: 600; }
+.option { display: block; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.option:hover { background: var(--surface); }
+fieldset:disabled .option { cursor: default; }
+.option.right { background: #1f3a2a; color: #b8f2c9; }
+.option.wrong { background: #3b2224; color: #f2b8b8; }
+
+/* Topic scores + memory */
+.topics { margin-top: 28px; }
+.topics h2 { font-size: 1rem; color: var(--muted); }
+.topic { margin: 12px 0; }
+.topic-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.95rem; }
+.bar { height: 6px; margin-top: 4px; background: var(--surface); border-radius: 999px; overflow: hidden; }
+.bar div { height: 100%; background: #7aa2f7; }
+.topic.weak .topic-row span:first-child { color: #f2b8b8; }
+.topic.weak .bar div { background: #e06c75; }
+.memory { margin-top: 28px; }
+.memory ul { padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+button.danger { background: #5c3134; color: #f2b8b8; }
+
 button { padding: 0 22px; font-size: 1rem; font-weight: 600; border: 0; border-radius: 999px; background: var(--text); color: #171717; cursor: pointer; }
 button:disabled { background: #4a4a4a; color: #8e8e8e; cursor: default; }

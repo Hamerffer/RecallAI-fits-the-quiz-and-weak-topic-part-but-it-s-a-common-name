@@ -134,15 +134,21 @@ Chalane ke liye: `npm run make-test-notes` (20 page wali `data/cs-notes.pdf` ban
 **Baseline (800/150, top-3):** Recall@3 100%, jawab sahi 95% (35/37), sahi page 95%, bahar wale sawalon par sahi "Notes mein nahi mila" 100% (8/8), galat "Notes mein nahi mila" 5% (2/37).
 
 ### Phase 4: Memory
-- [ ] Topics ki ek fixed list banao (jaise PDF ke chapter headings)
-- [ ] Simple "Quiz banao" button banao: Gemini notes se sawal banaye aur har sawal ko list mein se ek topic de
-- [ ] `lib/schema.ts` mein `quiz_results` table add karo aur `npm run db:push` chalao
-- [ ] Usme quiz ke sawal, topic aur result save karo
-- [ ] Har topic ka score nikalo
-- [ ] Weak topics screen par dikhao
-- [ ] Memory dekhne aur delete karne ka option do
+- [x] Topics ki ek fixed list banao (jaise PDF ke chapter headings)
+- [x] Simple "Quiz banao" button banao: Gemini notes se sawal banaye aur har sawal ko list mein se ek topic de
+- [x] `lib/schema.ts` mein `quiz_results` table add karo aur `npm run db:push` chalao
+- [x] Usme quiz ke sawal, topic aur result save karo
+- [x] Har topic ka score nikalo
+- [x] Weak topics screen par dikhao
+- [x] Memory dekhne aur delete karne ka option do
 
 **Done jab:** app restart ke baad bhi weak topics yaad rakhe.
+
+Kaise bana:
+- **Topics:** pehle quiz par Gemini har PDF ke topics aur unka start page ek baar banata hai (`topics` table). PDF dobara daalne par topics wahi rehte hain, taaki purane scores na tootein.
+- **Topic kaun dega:** roadmap se alag, sawal ka topic Gemini nahi, page number deta hai. Pehle test mein Gemini ne arrays ke sawal ko "Unit 1: DBMS" de diya tha.
+- **Weak topic:** kam se kam 3 jawab, aur score 60% se kam.
+- **Check:** `npm run check:quiz` quiz ke validation ka check hai, bina API call ke.
 
 ### Phase 5: Agent
 - [ ] `.env` mein `TAVILY_API_KEY` daalo
@@ -194,3 +200,4 @@ Chalane ke liye: `npm run make-test-notes` (20 page wali `data/cs-notes.pdf` ban
 | 2026-12-26 | Phase 1: `lib/gemini.ts`, `lib/ingest.ts`, `lib/rag.ts`, `ingest`/`ask` scripts, `tests/questions.csv`. Test PDF (5 pages) se 10 chunks; 5 test sawal sahi (3 sahi page ke saath, 2 par "Notes mein nahi mila") | Delete + insert ek transaction mein rakho; embedding pehle banao taaki fail hone par purani rows bachi rahein. Notes wale sawalon ka distance ~0.23-0.33, bahar wale ~0.47+ | Model kabhi source ko `([file, page 3])` likhta hai, extra brackets ke saath. Sirf dikhne ki baat hai |
 | 2026-12-26 | Phase 2: Next.js 16 isi project mein, `/api/upload` aur `/api/chat` routes, chat screen (sources ke saath), `lib/http.ts` se saaf errors. Server restart ke baad bhi purane notes par sahi jawab | Upload ko temp file ki zaroorat nahi, bytes seedha `ingestPdf` ko do. "Notes mein nahi mila" par sources mat dikhao, woh unrelated chunks hote hain | Next ne pehle build par `tsconfig.json` khud badla (normal hai). `npm install` ne 4 moderate vulnerabilities batayi, `audit fix --force` nahi chalaya |
 | 2026-12-26 | Phase 3: 20 page test notes (`scripts/make-test-notes.ts`), 45 sawal (37 notes se, 8 bahar ke), `scripts/evaluate.ts`. Baseline 800/150 top-3: Recall@3 100%, jawab 95%, refusal 100% | Saari galtiyan galat refusal thi, search sahi tha, toh kamzori prompt/model mein hai. Top-1 par 1200 size kharab (89% vs 97%). Same sawal kabhi sahi kabhi galat, model thoda random hai | Search test aasaan hai (har page ek topic), asli notes par number kam aayega. Grader bhi wahi LLM hai, isliye verdicts haath se check kiye. Free tier par 429 aaye, 60s retry se chala |
+| 2026-12-26 | Phase 4: `topics` + `quiz_results` tables, `lib/quiz.ts` (MCQ, JSON output), `lib/memory.ts` (score, weak topics), `/api/quiz` aur `/api/memory`, Quiz tab. Test: 1/4 wala topic weak dikha, naye process mein bhi scores wahi rahe, delete ke baad history khaali | Model ka output untrusted hai, har sawal check karo (4 alag options, answer 0-3). Options shuffle karo, warna sahi jawab ek hi jagah aata hai. Topic page se do, model se nahi | Gemini 503 ("high demand") aur `fetch failed` aaye, kuch der baad chala. 503 ke liye "Gemini is busy" message add kiya. Pehle 15 topics ki limit thi, 20 units ke liye 30 ki |

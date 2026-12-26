@@ -1,23 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Quiz from "./Quiz.js";
+import { jsonInit, request } from "./request.js";
 
 type Source = { file: string; page: number; text: string };
 type Message = { role: "user" | "assistant" | "error"; text: string; sources?: Source[] };
 
-// POST and return parsed JSON, or throw with the server's error message.
-async function post(url: string, body: BodyInit, json = false) {
-  const res = await fetch(url, {
-    method: "POST",
-    body,
-    headers: json ? { "Content-Type": "application/json" } : undefined,
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
-  return data;
-}
-
 export default function Home() {
+  const [tab, setTab] = useState<"chat" | "quiz">("chat");
   const [uploadLog, setUploadLog] = useState<string[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
@@ -30,7 +21,7 @@ export default function Home() {
       const form = new FormData();
       form.append("file", file);
       try {
-        const { chunks } = await post("/api/upload", form);
+        const { chunks } = await request("/api/upload", { method: "POST", body: form });
         setUploadLog((log) => [...log, `${file.name}: ${chunks} chunks saved`]);
       } catch (err) {
         setUploadLog((log) => [...log, `${file.name}: ${(err as Error).message}`]);
@@ -47,7 +38,7 @@ export default function Home() {
     setMessages((m) => [...m, { role: "user", text: q }]);
     setBusy(true);
     try {
-      const { answer, sources } = await post("/api/chat", JSON.stringify({ question: q }), true);
+      const { answer, sources } = await request("/api/chat", jsonInit("POST", { question: q }));
       setMessages((m) => [...m, { role: "assistant", text: answer, sources }]);
     } catch (err) {
       setMessages((m) => [...m, { role: "error", text: (err as Error).message }]);
@@ -58,6 +49,14 @@ export default function Home() {
   return (
     <main>
       <h1>Notes Assistant</h1>
+
+      <nav className="tabs">
+        {(["chat", "quiz"] as const).map((t) => (
+          <button key={t} className={tab === t ? "active" : ""} aria-pressed={tab === t} onClick={() => setTab(t)}>
+            {t === "chat" ? "Chat" : "Quiz"}
+          </button>
+        ))}
+      </nav>
 
       <section className="upload">
         <label>
@@ -78,6 +77,12 @@ export default function Home() {
         ))}
       </section>
 
+      {/* Quiz stays mounted (just hidden) so switching tabs doesn't lose an unfinished quiz. */}
+      <div hidden={tab !== "quiz"}>
+        <Quiz />
+      </div>
+
+      <div hidden={tab !== "chat"}>
       <section className="chat">
         {messages.map((m, i) => (
           <div key={i} className={`msg ${m.role}`}>
@@ -104,6 +109,7 @@ export default function Home() {
         />
         <button disabled={busy || !question.trim()}>Ask</button>
       </form>
+      </div>
     </main>
   );
 }

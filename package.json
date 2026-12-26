@@ -11,6 +11,7 @@
     "ingest": "tsx --env-file=.env scripts/ingest.ts",
     "ask": "tsx --env-file=.env scripts/ask.ts",
     "evaluate": "tsx --env-file=.env scripts/evaluate.ts",
+    "check:quiz": "tsx --env-file=.env tests/quiz.check.ts",
     "make-test-notes": "tsx scripts/make-test-notes.ts",
     "db:push": "docker exec notes-db psql -U postgres -c \"CREATE EXTENSION IF NOT EXISTS vector\" && drizzle-kit push",
     "db:studio": "drizzle-kit studio"
