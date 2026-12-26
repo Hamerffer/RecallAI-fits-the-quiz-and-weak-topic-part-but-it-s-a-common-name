@@ -1,0 +1,11 @@
+question,answer,file,page
+"What is a partial dependency?","A non-key column depends on only part of a composite primary key",dbms-notes.pdf,3
+"What is the difference between DELETE and TRUNCATE?","DELETE removes selected rows and can be rolled back; TRUNCATE removes all rows quickly and cannot use a WHERE clause",dbms-notes.pdf,4
+"How is a weak entity drawn in an ER diagram?","As a double rectangle; its identifying relationship is a double diamond",dbms-notes.pdf,2
+"What are the three levels of the three-schema architecture?","Internal, conceptual and external",dbms-notes.pdf,1
+"Who proposed the ER model?","Peter Chen in 1976",dbms-notes.pdf,2
+"What is the condition for BCNF?","For every functional dependency X -> Y, X must be a super key",dbms-notes.pdf,3
+"What does a LEFT JOIN return?","All rows from the left table and matching rows from the right, with NULL where there is no match",dbms-notes.pdf,4
+"What does Durability mean in ACID?","Committed changes survive a system crash",dbms-notes.pdf,5
+"How can a deadlock be detected?","With a wait-for graph; a cycle in the graph means a deadlock",dbms-notes.pdf,5
+"What is the capital of France?","Notes mein nahi mila",,

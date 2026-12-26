@@ -86,19 +86,21 @@ Port 5433 isliye, kyunki is computer par Windows wala Postgres pehle se 5432 par
 **Done jab:** Gemini ka jawab, embedding size aur database se `SELECT 1` ka result terminal mein dikhe.
 
 ### Phase 1: Basic RAG
-- [ ] PDF se page-wise text nikalo
-- [ ] Har page ke andar 800 characters ke chunks banao, 150 overlap ke saath. Chunk do pages mein mat todo, taaki page number hamesha sahi rahe
-- [ ] Har chunk ke saath file ka naam aur page number rakho
-- [ ] Embedding ka size ek baar fix karo (jaise `outputDimensionality: 768`)
-- [ ] Chunks ke liye `taskType: RETRIEVAL_DOCUMENT` aur sawal ke liye `taskType: RETRIEVAL_QUERY` use karo
-- [ ] Ek request mein kai chunks bhejkar embeddings banao (batch), taaki badi PDF par 429 error na aaye
-- [ ] Embeddings ko `chunks` table mein save karo (`db.insert(chunks)`). Embedding seedha `number[]` ke roop mein jaata hai
-- [ ] Wahi PDF dobara daalne par pehle us file ki purani rows delete karo (`db.delete(chunks).where(eq(chunks.file, file))`), phir naye chunks daalo
-- [ ] Sawal ke liye top 3 chunks nikalo (`orderBy(cosineDistance(chunks.embedding, sawalEmbedding)).limit(3)`)
+- [x] PDF se page-wise text nikalo
+- [x] Har page ke andar 800 characters ke chunks banao, 150 overlap ke saath. Chunk do pages mein mat todo, taaki page number hamesha sahi rahe
+- [x] Har chunk ke saath file ka naam aur page number rakho
+- [x] Embedding ka size ek baar fix karo (jaise `outputDimensionality: 768`)
+- [x] Chunks ke liye `taskType: RETRIEVAL_DOCUMENT` aur sawal ke liye `taskType: RETRIEVAL_QUERY` use karo
+- [x] Ek request mein kai chunks bhejkar embeddings banao (batch), taaki badi PDF par 429 error na aaye
+- [x] Embeddings ko `chunks` table mein save karo (`db.insert(chunks)`). Embedding seedha `number[]` ke roop mein jaata hai
+- [x] Wahi PDF dobara daalne par pehle us file ki purani rows delete karo (`db.delete(chunks).where(eq(chunks.file, file))`), phir naye chunks daalo
+- [x] Sawal ke liye top 3 chunks nikalo (`orderBy(cosineDistance(chunks.embedding, sawalEmbedding)).limit(3)`)
 - [ ] `npm run db:studio` se browser mein chunks dekho
-- [ ] Gemini se sirf un chunks ke basis par jawab lo
-- [ ] 5 sawal test karo: 3 notes se, 2 bahar ke
-- [ ] `tests/questions.csv` shuru karo: 10 sawal, sahi jawab aur sahi page
+- [x] Gemini se sirf un chunks ke basis par jawab lo
+- [x] 5 sawal test karo: 3 notes se, 2 bahar ke
+- [x] `tests/questions.csv` shuru karo: 10 sawal, sahi jawab aur sahi page
+
+Chalane ke liye: `npm run ingest -- data/notes.pdf` aur `npm run ask -- "sawal"`.
 
 **Note:** Embedding model ya size baad mein badla toh `chunks` table khaali karo, `lib/schema.ts` mein naya size likho, `npm run db:push` chalao, aur saari PDFs dobara ingest karo.
 
@@ -183,3 +185,4 @@ Port 5433 isliye, kyunki is computer par Windows wala Postgres pehle se 5432 par
 | Date | Kya kiya | Kya seekha | Problem |
 |---|---|---|---|
 | 2026-12-26 | Phase 0 poora: Docker mein Postgres + pgvector, `chunks` table, `npm run check` pass (LLM, embedding size 768, `SELECT 1`) | `vector` extension `db:push` se banti hai; Windows Postgres 5432 par hai, isliye 5433 | `.env` mein `GEMINI_API_KEY` khaali tha, 403 `PERMISSION_DENIED` aaya. Key daalne ke baad theek |
+| 2026-12-26 | Phase 1: `lib/gemini.ts`, `lib/ingest.ts`, `lib/rag.ts`, `ingest`/`ask` scripts, `tests/questions.csv`. Test PDF (5 pages) se 10 chunks; 5 test sawal sahi (3 sahi page ke saath, 2 par "Notes mein nahi mila") | Delete + insert ek transaction mein rakho; embedding pehle banao taaki fail hone par purani rows bachi rahein. Notes wale sawalon ka distance ~0.23-0.33, bahar wale ~0.47+ | Model kabhi source ko `([file, page 3])` likhta hai, extra brackets ke saath. Sirf dikhne ki baat hai |

@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "check": "tsx --env-file=.env scripts/check.ts",
+    "ingest": "tsx --env-file=.env scripts/ingest.ts",
+    "ask": "tsx --env-file=.env scripts/ask.ts",
     "db:push": "docker exec notes-db psql -U postgres -c \"CREATE EXTENSION IF NOT EXISTS vector\" && drizzle-kit push",
     "db:studio": "drizzle-kit studio"
   },
