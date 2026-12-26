@@ -28,8 +28,10 @@ async function embed(texts: string[], taskType: string): Promise<number[][]> {
 
 export const embedDocs = (texts: string[]) => embed(texts, "RETRIEVAL_DOCUMENT");
 
+export const embedQueries = (texts: string[]) => embed(texts, "RETRIEVAL_QUERY");
+
 export async function embedQuery(text: string): Promise<number[]> {
-  const [vector] = await embed([text], "RETRIEVAL_QUERY");
+  const [vector] = await embedQueries([text]);
   return vector;
 }
 

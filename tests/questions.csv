@@ -1,11 +1,46 @@
 question,answer,file,page
-"What is a partial dependency?","A non-key column depends on only part of a composite primary key",dbms-notes.pdf,3
-"What is the difference between DELETE and TRUNCATE?","DELETE removes selected rows and can be rolled back; TRUNCATE removes all rows quickly and cannot use a WHERE clause",dbms-notes.pdf,4
-"How is a weak entity drawn in an ER diagram?","As a double rectangle; its identifying relationship is a double diamond",dbms-notes.pdf,2
-"What are the three levels of the three-schema architecture?","Internal, conceptual and external",dbms-notes.pdf,1
-"Who proposed the ER model?","Peter Chen in 1976",dbms-notes.pdf,2
-"What is the condition for BCNF?","For every functional dependency X -> Y, X must be a super key",dbms-notes.pdf,3
-"What does a LEFT JOIN return?","All rows from the left table and matching rows from the right, with NULL where there is no match",dbms-notes.pdf,4
-"What does Durability mean in ACID?","Committed changes survive a system crash",dbms-notes.pdf,5
-"How can a deadlock be detected?","With a wait-for graph; a cycle in the graph means a deadlock",dbms-notes.pdf,5
+"What is a partial dependency?","A non-key column depends on only part of a composite primary key",cs-notes.pdf,3
+"What is the difference between DELETE and TRUNCATE?","DELETE removes selected rows and can be rolled back; TRUNCATE removes all rows quickly and cannot use a WHERE clause",cs-notes.pdf,4
+"How is a weak entity drawn in an ER diagram?","As a double rectangle; its identifying relationship is a double diamond",cs-notes.pdf,2
+"What are the three levels of the three-schema architecture?","Internal, conceptual and external",cs-notes.pdf,1
+"What are the four necessary conditions for deadlock in an operating system?","Mutual exclusion, hold and wait, no preemption and circular wait",cs-notes.pdf,10
+"What is thrashing?","A process spends more time swapping pages in and out than executing, because it does not have enough frames",cs-notes.pdf,11
+"What is a race condition?","Two or more processes access shared data at the same time and the result depends on the order they run in",cs-notes.pdf,9
+"What does the Process Control Block store?","Process ID, state, program counter, CPU registers, scheduling information, memory information and open files",cs-notes.pdf,7
+"What is the three-way handshake in TCP?","Client sends SYN, server replies SYN-ACK, client sends ACK",cs-notes.pdf,15
+"What does ARP do?","Finds the MAC address for a known IP address on the local network",cs-notes.pdf,14
+"What is the balance factor of an AVL tree?","Height of the left subtree minus height of the right subtree; it must be -1, 0 or 1",cs-notes.pdf,18
+"What is the load factor in hashing?","Number of stored keys divided by the table size",cs-notes.pdf,20
+"Who proposed the ER model?","Peter Chen in 1976",cs-notes.pdf,2
+"Which port does DNS use?","Port 53",cs-notes.pdf,16
+"How many bits are in an IPv6 address?","128 bits",cs-notes.pdf,14
+"What is the worst-case time complexity of quick sort?","O(n^2), when the pivot is always the smallest or largest element",cs-notes.pdf,19
+"How many layers does the OSI model have?","Seven",cs-notes.pdf,12
+"Which page replacement algorithm suffers from Belady's anomaly?","FIFO",cs-notes.pdf,11
+"Which algorithm is used for deadlock avoidance?","The Banker's algorithm",cs-notes.pdf,10
+"How many usable hosts are in a /24 network?","254",cs-notes.pdf,14
+"How is deadlock detected in a database?","With a wait-for graph; a cycle means a deadlock",cs-notes.pdf,5
+"How is deadlock detected in an operating system?","With a resource allocation graph; with single instances a cycle means a deadlock",cs-notes.pdf,10
+"Which data structure does BFS use?","A queue",cs-notes.pdf,20
+"Which routing protocol uses Dijkstra's algorithm?","OSPF, a link state protocol",cs-notes.pdf,14
+"What is the difference between flow control and congestion control?","Flow control protects a slow receiver from a fast sender; congestion control protects the network from overload",cs-notes.pdf,15
+"What is the difference between internal and external fragmentation?","Internal is wasted space inside an allocated block; external is free memory split into small non-adjacent pieces",cs-notes.pdf,11
+"Why do we split a big table into smaller tables?","Normalization: to reduce redundancy and remove insertion, update and deletion anomalies",cs-notes.pdf,3
+"What happens when the CPU switches from one process to another?","A context switch: the OS saves the current process state in its PCB and loads the next one's state",cs-notes.pdf,7
+"How does a computer get an IP address automatically when it joins a network?","DHCP, using Discover, Offer, Request and Acknowledge (DORA)",cs-notes.pdf,16
+"Which sorting algorithm works best on an almost sorted list?","Insertion sort, which is O(n) in the best case",cs-notes.pdf,19
+"Which traversal of a binary search tree gives the values in sorted order?","Inorder traversal",cs-notes.pdf,18
+"How can a low priority process be stopped from waiting forever?","Aging: slowly increasing the priority of processes that have waited a long time",cs-notes.pdf,8
+"ACID mein D ka matlab kya hai?","Durability: committed changes survive a system crash",cs-notes.pdf,5
+"Round Robin scheduling mein time quantum kya hota hai?","A fixed time each process gets on the CPU before moving to the back of the ready queue",cs-notes.pdf,8
+"Stack aur queue mein kya fark hai?","Stack is LIFO and removes the most recent element; queue is FIFO and removes the oldest",cs-notes.pdf,17
+"Binary search ke liye array kaisa hona chahiye?","Sorted",cs-notes.pdf,19
+"TCP aur UDP mein kya fark hai?","TCP is connection-oriented and reliable; UDP is connectionless, unreliable and faster",cs-notes.pdf,15
 "What is the capital of France?","Notes mein nahi mila",,
+"How do I train a neural network?","Notes mein nahi mila",,
+"Who won the 2011 Cricket World Cup?","Notes mein nahi mila",,
+"What is photosynthesis?","Notes mein nahi mila",,
+"Explain the React useEffect hook.","Notes mein nahi mila",,
+"What is the time complexity of decrease-key in a Fibonacci heap?","Notes mein nahi mila",,
+"What is a NoSQL database?","Notes mein nahi mila",,
+"Kal ka weather kaisa rahega?","Notes mein nahi mila",,

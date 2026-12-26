@@ -121,13 +121,17 @@ Chalane ke liye: `npm run dev`, phir http://localhost:3000 kholo.
 **Done jab:** app restart ke baad bhi purane notes par jawab de.
 
 ### Phase 3: Testing
-- [ ] `questions.csv` ko 10 se badhakar 30-50 sawal karo, sahi jawab aur sahi page ke saath
-- [ ] Napo ki sahi page top chunks mein kitni baar aaya
-- [ ] Napo ki jawab kitni baar sahi tha
-- [ ] Chunk size aur top-k badalkar compare karo
-- [ ] Results ek table mein likho
+- [x] `questions.csv` ko 10 se badhakar 30-50 sawal karo, sahi jawab aur sahi page ke saath
+- [x] Napo ki sahi page top chunks mein kitni baar aaya
+- [x] Napo ki jawab kitni baar sahi tha
+- [x] Chunk size aur top-k badalkar compare karo
+- [x] Results ek table mein likho
 
 **Done jab:** tumhare paas baseline accuracy ka number ho.
+
+Chalane ke liye: `npm run make-test-notes` (20 page wali `data/cs-notes.pdf` banata hai), phir `npm run evaluate` (~20 minute, chalte waqt app use mat karo). Results `tests/results.md` mein.
+
+**Baseline (800/150, top-3):** Recall@3 100%, jawab sahi 95% (35/37), sahi page 95%, bahar wale sawalon par sahi "Notes mein nahi mila" 100% (8/8), galat "Notes mein nahi mila" 5% (2/37).
 
 ### Phase 4: Memory
 - [ ] Topics ki ek fixed list banao (jaise PDF ke chapter headings)
@@ -189,3 +193,4 @@ Chalane ke liye: `npm run dev`, phir http://localhost:3000 kholo.
 | 2026-12-26 | Phase 0 poora: Docker mein Postgres + pgvector, `chunks` table, `npm run check` pass (LLM, embedding size 768, `SELECT 1`) | `vector` extension `db:push` se banti hai; Windows Postgres 5432 par hai, isliye 5433 | `.env` mein `GEMINI_API_KEY` khaali tha, 403 `PERMISSION_DENIED` aaya. Key daalne ke baad theek |
 | 2026-12-26 | Phase 1: `lib/gemini.ts`, `lib/ingest.ts`, `lib/rag.ts`, `ingest`/`ask` scripts, `tests/questions.csv`. Test PDF (5 pages) se 10 chunks; 5 test sawal sahi (3 sahi page ke saath, 2 par "Notes mein nahi mila") | Delete + insert ek transaction mein rakho; embedding pehle banao taaki fail hone par purani rows bachi rahein. Notes wale sawalon ka distance ~0.23-0.33, bahar wale ~0.47+ | Model kabhi source ko `([file, page 3])` likhta hai, extra brackets ke saath. Sirf dikhne ki baat hai |
 | 2026-12-26 | Phase 2: Next.js 16 isi project mein, `/api/upload` aur `/api/chat` routes, chat screen (sources ke saath), `lib/http.ts` se saaf errors. Server restart ke baad bhi purane notes par sahi jawab | Upload ko temp file ki zaroorat nahi, bytes seedha `ingestPdf` ko do. "Notes mein nahi mila" par sources mat dikhao, woh unrelated chunks hote hain | Next ne pehle build par `tsconfig.json` khud badla (normal hai). `npm install` ne 4 moderate vulnerabilities batayi, `audit fix --force` nahi chalaya |
+| 2026-12-26 | Phase 3: 20 page test notes (`scripts/make-test-notes.ts`), 45 sawal (37 notes se, 8 bahar ke), `scripts/evaluate.ts`. Baseline 800/150 top-3: Recall@3 100%, jawab 95%, refusal 100% | Saari galtiyan galat refusal thi, search sahi tha, toh kamzori prompt/model mein hai. Top-1 par 1200 size kharab (89% vs 97%). Same sawal kabhi sahi kabhi galat, model thoda random hai | Search test aasaan hai (har page ek topic), asli notes par number kam aayega. Grader bhi wahi LLM hai, isliye verdicts haath se check kiye. Free tier par 429 aaye, 60s retry se chala |
