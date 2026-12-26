@@ -33,7 +33,9 @@ const bad: RawQuestion[] = [
   { ...good, question: "  " },
 ];
 assert.equal(cleanQuestions(bad, excerpts).length, 0);
-assert.equal(cleanQuestions([good, good], excerpts).length, 1); // one question per excerpt
+assert.equal(cleanQuestions([good, { ...good, question: "what is 2nf? " }], excerpts).length, 1); // repeats dropped
+const many = Array.from({ length: 8 }, (_, i) => ({ ...good, question: `Q${i}` }));
+assert.equal(cleanQuestions(many, excerpts, 5).length, 5); // several per excerpt allowed, capped at max
 assert.equal(cleanQuestions(null as unknown as RawQuestion[], excerpts).length, 0);
 
 console.log("quiz checks passed");

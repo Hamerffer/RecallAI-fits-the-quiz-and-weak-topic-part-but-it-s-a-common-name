@@ -49,6 +49,14 @@ form input {
 }
 form input:focus { border-color: #6b6b6b; }
 form input::placeholder { color: #8e8e8e; }
+/* Agent steps and web links under an answer */
+.msg .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; font-size: 0.8rem; color: var(--muted); }
+.steps span { padding: 1px 10px; border: 1px dashed var(--border); border-radius: 999px; }
+.steps span.failed { color: #f2b8b8; border-color: #5c3134; text-decoration: line-through; }
+.web { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; }
+.web a { color: #7aa2f7; }
+.quiz-card > button { padding: 10px 22px; margin-top: 4px; }
+
 /* Tabs */
 .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
 .tabs button { padding: 8px 18px; background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
@@ -56,6 +64,7 @@ form input::placeholder { color: #8e8e8e; }
 
 /* Quiz */
 .quiz > button, .memory button { padding: 10px 22px; margin-top: 12px; }
+.msg .quiz-card { white-space: normal; }
 fieldset.question { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; }
 fieldset.question legend { padding: 0 6px; font-weight: 600; }
 .option { display: block; padding: 6px 10px; border-radius: 8px; cursor: pointer; }

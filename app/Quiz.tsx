@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { jsonInit, request } from "./request.js";
+import QuizCard, { type Question } from "./QuizCard.js";
+import { request } from "./request.js";
 
-type Question = { question: string; options: string[]; answer: number; topicId: number; topic: string; file: string; page: number };
 type TopicScore = { id: number; file: string; name: string; attempts: number; correct: number; score: number | null; weak: boolean };
 type Recent = { question: string; correct: boolean; topic: string };
 type Memory = { topics: TopicScore[]; recent: Recent[] };
@@ -12,10 +12,10 @@ type Memory = { topics: TopicScore[]; recent: Recent[] };
 const rank = (t: TopicScore) => (t.weak ? 0 : t.score === null ? 2 : 1);
 const byWeakness = (a: TopicScore, b: TopicScore) => rank(a) - rank(b) || (a.score ?? 0) - (b.score ?? 0);
 
-export default function Quiz() {
+// `visible`: reload scores each time the tab opens, since a quiz in the chat may have changed them.
+export default function Quiz({ visible }: { visible: boolean }) {
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [picked, setPicked] = useState<(number | null)[]>([]);
-  const [submitted, setSubmitted] = useState(false);
+  const [quizId, setQuizId] = useState(0); // new id = fresh QuizCard with empty answers
   const [memory, setMemory] = useState<Memory | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -32,22 +32,14 @@ export default function Quiz() {
   }
 
   useEffect(() => {
-    run(async () => setMemory(await request("/api/memory")));
-  }, []);
+    if (visible) run(async () => setMemory(await request("/api/memory")));
+  }, [visible]);
 
   const newQuiz = () =>
     run(async () => {
       const { questions } = await request("/api/quiz", { method: "POST" });
       setQuestions(questions);
-      setPicked(questions.map(() => null));
-      setSubmitted(false);
-    });
-
-  const submit = () =>
-    run(async () => {
-      const results = questions.map((q, i) => ({ topicId: q.topicId, question: q.question, correct: picked[i] === q.answer }));
-      setMemory(await request("/api/memory", jsonInit("POST", { results })));
-      setSubmitted(true);
+      setQuizId((id) => id + 1);
     });
 
   const clear = () => {
@@ -55,7 +47,6 @@ export default function Quiz() {
     run(async () => setMemory(await request("/api/memory", { method: "DELETE" })));
   };
 
-  const score = questions.filter((q, i) => picked[i] === q.answer).length;
   const totalAnswers = memory?.topics.reduce((sum, t) => sum + t.attempts, 0) ?? 0;
 
   return (
@@ -66,44 +57,7 @@ export default function Quiz() {
         </button>
         {busy && <p className="log">Working...</p>}
         {error && <p className="msg error">{error}</p>}
-
-        {questions.map((q, i) => (
-          <fieldset key={i} className="question" disabled={submitted}>
-            <legend>
-              {i + 1}. {q.question}
-            </legend>
-            {q.options.map((option, j) => {
-              const state = !submitted ? "" : j === q.answer ? "right" : j === picked[i] ? "wrong" : "";
-              return (
-                <label key={j} className={`option ${state}`}>
-                  <input
-                    type="radio"
-                    name={`q${i}`}
-                    checked={picked[i] === j}
-                    onChange={() => setPicked((p) => p.map((v, k) => (k === i ? j : v)))}
-                  />{" "}
-                  {option}
-                </label>
-              );
-            })}
-            {submitted && (
-              <p className="log">
-                {picked[i] === q.answer ? "Correct" : "Wrong"} · {q.topic} · {q.file}, page {q.page}
-              </p>
-            )}
-          </fieldset>
-        ))}
-
-        {questions.length > 0 && !submitted && (
-          <button onClick={submit} disabled={busy || picked.some((p) => p === null)}>
-            Submit
-          </button>
-        )}
-        {submitted && (
-          <p>
-            Score: {score}/{questions.length}. Saved to memory.
-          </p>
-        )}
+        {questions.length > 0 && <QuizCard key={quizId} questions={questions} onSaved={(m) => setMemory(m as Memory)} />}
       </section>
 
       <section className="topics">

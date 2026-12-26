@@ -21,3 +21,12 @@ console.log("Embedding size:", emb.embeddings?.[0]?.values?.length);
 const { rows } = await pool.query("SELECT 1 AS ok");
 console.log("Database:", rows[0]);
 await pool.end();
+
+// Phase 5: web search key (optional until then)
+if (process.env.TAVILY_API_KEY) {
+  const { webSearch } = await import("../lib/web.js");
+  const results = await webSearch("pgvector");
+  console.log("Web search:", results.length, "results, first:", results[0]?.url);
+} else {
+  console.log("Web search: skipped (no TAVILY_API_KEY in .env)");
+}

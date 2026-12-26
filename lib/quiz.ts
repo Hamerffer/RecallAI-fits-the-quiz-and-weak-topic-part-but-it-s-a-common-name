@@ -1,5 +1,5 @@
 // Quiz from the notes: multiple-choice questions, each tagged with a topic from the file's fixed list.
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import { db } from "./db.js";
 import { generateJson } from "./gemini.js";
 import { UserError } from "./http.js";
@@ -68,18 +68,20 @@ export function topicForPage(fileTopics: Topic[], page: number): Topic {
 
 // Model output is untrusted: keep only well-formed questions, and shuffle the options
 // so the correct one isn't always in the same place.
-export function cleanQuestions(raw: RawQuestion[], excerpts: Excerpt[], random = Math.random): QuizQuestion[] {
+export function cleanQuestions(raw: RawQuestion[], excerpts: Excerpt[], max = 5, random = Math.random): QuizQuestion[] {
   const out: QuizQuestion[] = [];
-  const used = new Set<number>();
+  const seen = new Set<string>();
   for (const q of Array.isArray(raw) ? raw : []) {
+    if (out.length === max) break;
     const ex = excerpts[q?.excerpt - 1];
+    const text = String(q?.question ?? "").trim();
     const options = Array.isArray(q?.options) ? q.options.map((o) => String(o).trim()) : [];
     const valid =
-      ex && !used.has(q.excerpt) && String(q.question ?? "").trim() && options.length === 4 &&
+      ex && text && !seen.has(text.toLowerCase()) && options.length === 4 &&
       new Set(options).size === 4 && options.every(Boolean) &&
       Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3;
     if (!valid) continue;
-    used.add(q.excerpt); // one question per excerpt
+    seen.add(text.toLowerCase()); // drop repeated questions
 
     const order = [0, 1, 2, 3];
     for (let i = 3; i > 0; i--) {
@@ -87,7 +89,7 @@ export function cleanQuestions(raw: RawQuestion[], excerpts: Excerpt[], random =
       [order[i], order[j]] = [order[j], order[i]];
     }
     out.push({
-      question: String(q.question).trim(),
+      question: text,
       options: order.map((i) => options[i]),
       answer: order.indexOf(q.answer),
       topicId: ex.topicId,
@@ -99,10 +101,30 @@ export function cleanQuestions(raw: RawQuestion[], excerpts: Excerpt[], random =
   return out;
 }
 
-export async function makeQuiz(n = 5): Promise<QuizQuestion[]> {
+// Chunks that belong to topics whose name contains `topic`: each topic's pages run from its
+// start page up to (not including) the next topic's start page in the same file.
+async function topicFilter(topic: string) {
+  const files = await db.selectDistinct({ file: chunks.file }).from(chunks);
+  for (const { file } of files) await ensureTopics(file);
+  const all = await db.select().from(topics);
+  const wanted = topic.trim().toLowerCase();
+  const matches = all.filter((t) => t.name.toLowerCase().includes(wanted) || wanted.includes(t.name.toLowerCase()));
+  if (matches.length === 0) throw new UserError(`No topic called "${topic}" in the notes.`);
+  return or(
+    ...matches.map((t) => {
+      const next = all
+        .filter((o) => o.file === t.file && o.startPage > t.startPage)
+        .sort((a, b) => a.startPage - b.startPage)[0];
+      return and(eq(chunks.file, t.file), gte(chunks.page, t.startPage), next ? lt(chunks.page, next.startPage) : undefined);
+    }),
+  );
+}
+
+export async function makeQuiz(n = 5, topic?: string): Promise<QuizQuestion[]> {
   const picked = await db
     .select({ file: chunks.file, page: chunks.page, text: chunks.text })
     .from(chunks)
+    .where(topic ? await topicFilter(topic) : undefined)
     .orderBy(sql`random()`)
     .limit(n);
   if (picked.length === 0) throw new UserError("No notes yet. Upload a PDF first.");
@@ -115,9 +137,10 @@ export async function makeQuiz(n = 5): Promise<QuizQuestion[]> {
     return { ...e, topicId: t.id, topic: t.name };
   });
 
-  const prompt = `Write one multiple-choice question for each note excerpt below.
+  const prompt = `Write ${n} multiple-choice questions in total from the note excerpts below. Cover every excerpt; if there are fewer than ${n} excerpts, ask more than one question about some of them.
 Rules:
-- Test one important fact or idea from that excerpt. The question and the correct option must be fully supported by the excerpt text.
+- Each question tests one important fact or idea from one excerpt. The question and the correct option must be fully supported by that excerpt's text.
+- Don't ask the same thing twice.
 - Give exactly 4 different options with exactly one correct option. "answer" is the index (0-3) of the correct option.
 - "excerpt" is the excerpt number.
 - Write in the same language as the notes.
@@ -144,7 +167,7 @@ ${excerpts.map((e, i) => `Excerpt ${i + 1}:\n${e.text}`).join("\n\n---\n\n")}`;
     required: ["questions"],
   });
 
-  const quiz = cleanQuestions(questions, excerpts);
+  const quiz = cleanQuestions(questions, excerpts, n);
   if (quiz.length === 0) throw new UserError("Could not make a quiz this time. Try again.");
   return quiz;
 }

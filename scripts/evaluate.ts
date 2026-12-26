@@ -2,9 +2,13 @@
 // for several chunk sizes and top-k values. Writes tests/results.md.
 // Run: npm run evaluate
 // It re-ingests the test PDFs several times; don't use the web app while it runs.
+//
+// Phase 5: npm run evaluate -- --agent runs the same questions through the agent (no re-ingest)
+// and also checks which tools it picked. Writes tests/results-agent.md.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { ApiError } from "@google/genai";
+import { runAgent, WEB_PREFIX } from "../lib/agent.js";
 import { pool } from "../lib/db.js";
 import { embedQueries, generate } from "../lib/gemini.js";
 import { type Chunking, ingestPdf } from "../lib/ingest.js";
@@ -82,6 +86,89 @@ async function ingestAll(c: Chunking) {
     console.log(`ingested ${f} with ${c.size}/${c.overlap}: ${n} chunks`);
   }
   current = c;
+}
+
+// ---- Agent mode (npm run evaluate -- --agent): same questions through the agent, plus tool choice ----
+// Add --outside to run only the questions that are not in the notes (saves API quota).
+async function evaluateAgent() {
+  const webOn = Boolean(process.env.TAVILY_API_KEY);
+  const onlyOutside = process.argv.includes("--outside");
+  const qs = onlyOutside ? outside : questions;
+  const out = onlyOutside ? "tests/results-agent-outside.md" : "tests/results-agent.md";
+  const rows: string[] = [];
+  let correct = 0, pageOk = 0, notesToolOk = 0, webOnNotes = 0, outsideOk = 0, outsideTriedWeb = 0, toolCalls = 0;
+  let doneNotes = 0, doneOutside = 0;
+
+  // Written after every question, so a crash (e.g. the daily quota running out) keeps what was done.
+  const save = () => {
+    const done = doneNotes + doneOutside;
+    const status = done === qs.length ? "" : `\n\n**Stopped early: ${done} of ${qs.length} questions done.** Percentages are out of the questions done.`;
+    writeFileSync(out, `# Agent evaluation results
+
+Date: ${new Date().toISOString().slice(0, 10)}. LLM: \`${process.env.GEMINI_MODEL}\` (also the grader). Questions: ${qs.length} (${qs.filter((q) => q.pages.length).length} in notes, ${qs.filter((q) => !q.pages.length).length} outside). Web search: ${webOn ? "on" : "off (no TAVILY_API_KEY), so outside questions can only be refused"}.${status}
+
+| Metric | Agent |
+|---|---|
+| Answer correct (in notes) | ${pct(correct, doneNotes)} |
+| Correct page cited (in notes) | ${pct(pageOk, doneNotes)} |
+| Right tool on notes questions (searchNotes, no web) | ${pct(notesToolOk, doneNotes)} |
+| Web used on notes questions (lower is better) | ${pct(webOnNotes, doneNotes)} |
+| Outside questions: web answer or refusal, no notes page | ${pct(outsideOk, doneOutside)} |
+| Outside questions: tried webSearch | ${pct(outsideTriedWeb, doneOutside)} |
+| Tool calls per question | ${done ? (toolCalls / done).toFixed(1) : "-"} |
+
+Compare with the basic RAG baseline in tests/results.md.
+
+## Every answer
+
+The grader is an LLM, so check some of these verdicts by hand.
+
+| Question | Expected page | Tools | Cited pages | Verdict | Answer |
+|---|---|---|---|---|---|
+${rows.join("\n")}
+`);
+  };
+
+  for (const q of qs) {
+    const r = await gemini(() => runAgent(q.question));
+    const tools = r.steps.map((s) => s.tool);
+    toolCalls += tools.length;
+    const usedNotes = tools.includes("searchNotes");
+    const usedWeb = tools.includes("webSearch");
+    const refused = r.answer.startsWith(NOT_FOUND);
+    const cited = [...r.answer.matchAll(/page\s+(\d+)/gi)].map((m) => Number(m[1]));
+
+    let verdict: string;
+    if (q.pages.length > 0) {
+      if (usedNotes && !usedWeb) notesToolOk++;
+      if (usedWeb) webOnNotes++;
+      if (cited.some((p) => q.pages.includes(p))) pageOk++;
+      const ok = !refused && (await judge(q, r.answer));
+      if (ok) correct++;
+      verdict = ok ? "correct" : refused ? "WRONG (false refusal)" : "WRONG";
+    } else {
+      if (usedWeb) outsideTriedWeb++;
+      // Outside the notes: a web answer or a refusal is fine; citing a notes page is not.
+      const ok = (r.answer.startsWith(WEB_PREFIX) || refused) && cited.length === 0;
+      if (ok) outsideOk++;
+      verdict = ok ? (refused ? "correct refusal" : "correct (web)") : cited.length ? "WRONG (cited notes)" : "WRONG (no source)";
+    }
+    console.log(`  ${verdict.padEnd(22)} [${tools.join(", ") || "no tools"}] ${q.question}`);
+    rows.push(`| ${cell(q.question)} | ${q.pages.join(";") || "-"} | ${tools.join(", ") || "-"} | ${cited.join(", ") || "-"} | ${verdict} | ${cell(r.answer).slice(0, 140)} |`);
+    if (q.pages.length > 0) doneNotes++;
+    else doneOutside++;
+    save();
+  }
+  console.log(`\nSaved ${out}`);
+}
+
+if (process.argv.includes("--agent")) {
+  try {
+    await evaluateAgent();
+  } finally {
+    await pool.end();
+  }
+  process.exit(0);
 }
 
 // Rank of the first chunk from the right file and page, or -1.

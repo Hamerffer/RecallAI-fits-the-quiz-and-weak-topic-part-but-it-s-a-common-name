@@ -151,15 +151,22 @@ Kaise bana:
 - **Check:** `npm run check:quiz` quiz ke validation ka check hai, bina API call ke.
 
 ### Phase 5: Agent
-- [ ] `.env` mein `TAVILY_API_KEY` daalo
-- [ ] Teen tools banao: `searchNotes`, `webSearch`, `makeQuiz`. `makeQuiz` mein Phase 4 wala quiz code hi use karo
-- [ ] Gemini function calling se sahi tool chunne do
-- [ ] Result kaafi na ho toh dobara search karne do
-- [ ] Maximum 5 steps ki limit lagao
-- [ ] Screen par dikhao ki kaunsa tool chala
-- [ ] Phase 3 ke test dobara chalakar basic RAG se compare karo
+- [x] `.env` mein `TAVILY_API_KEY` daalo
+- [x] Teen tools banao: `searchNotes`, `webSearch`, `makeQuiz`. `makeQuiz` mein Phase 4 wala quiz code hi use karo
+- [x] Gemini function calling se sahi tool chunne do
+- [x] Result kaafi na ho toh dobara search karne do
+- [x] Maximum 5 steps ki limit lagao
+- [x] Screen par dikhao ki kaunsa tool chala
+- [x] Phase 3 ke test dobara chalakar basic RAG se compare karo
 
 **Done jab:** agent alag-alag sawalon par sahi tool chune.
+
+Chalane ke liye: `npm run ask -- --agent "sawal"`, aur `npm run evaluate -- --agent` (~25 minute). Sirf bahar wale 8 sawal: `npm run evaluate -- --agent --outside`.
+
+**Result (agent):** notes wale sawal 37/37 sahi (basic RAG: 35/37), sahi page 100%, galat "Notes mein nahi mila" 0%, notes wale sawalon par web kabhi nahi. Web ke saath run 41/45 par ruka (daily quota). Jitne hue, sab sahi the, bahar wale 4/4 web se. Bache 4 bahar wale sawal `--outside` se chalane hain.
+
+- **Web search:** sirf query Tavily ko jaati hai, notes nahi. Web ka text "data" maana jaata hai, uski instructions follow nahi hoti.
+- **Chat history:** pichhle 4 messages agent ko jaate hain, taaki "is topic par quiz do" samajh aaye.
 
 ### Phase 6: Resume ready
 - [ ] README mein problem, flow, setup aur results likho
@@ -201,3 +208,4 @@ Kaise bana:
 | 2026-12-26 | Phase 2: Next.js 16 isi project mein, `/api/upload` aur `/api/chat` routes, chat screen (sources ke saath), `lib/http.ts` se saaf errors. Server restart ke baad bhi purane notes par sahi jawab | Upload ko temp file ki zaroorat nahi, bytes seedha `ingestPdf` ko do. "Notes mein nahi mila" par sources mat dikhao, woh unrelated chunks hote hain | Next ne pehle build par `tsconfig.json` khud badla (normal hai). `npm install` ne 4 moderate vulnerabilities batayi, `audit fix --force` nahi chalaya |
 | 2026-12-26 | Phase 3: 20 page test notes (`scripts/make-test-notes.ts`), 45 sawal (37 notes se, 8 bahar ke), `scripts/evaluate.ts`. Baseline 800/150 top-3: Recall@3 100%, jawab 95%, refusal 100% | Saari galtiyan galat refusal thi, search sahi tha, toh kamzori prompt/model mein hai. Top-1 par 1200 size kharab (89% vs 97%). Same sawal kabhi sahi kabhi galat, model thoda random hai | Search test aasaan hai (har page ek topic), asli notes par number kam aayega. Grader bhi wahi LLM hai, isliye verdicts haath se check kiye. Free tier par 429 aaye, 60s retry se chala |
 | 2026-12-26 | Phase 4: `topics` + `quiz_results` tables, `lib/quiz.ts` (MCQ, JSON output), `lib/memory.ts` (score, weak topics), `/api/quiz` aur `/api/memory`, Quiz tab. Test: 1/4 wala topic weak dikha, naye process mein bhi scores wahi rahe, delete ke baad history khaali | Model ka output untrusted hai, har sawal check karo (4 alag options, answer 0-3). Options shuffle karo, warna sahi jawab ek hi jagah aata hai. Topic page se do, model se nahi | Gemini 503 ("high demand") aur `fetch failed` aaye, kuch der baad chala. 503 ke liye "Gemini is busy" message add kiya. Pehle 15 topics ki limit thi, 20 units ke liye 30 ki |
+| 2026-12-26 | Phase 5: `lib/agent.ts` (function calling loop, max 5 steps), `lib/web.ts` (Tavily), `makeQuiz` mein topic, chat mein steps + web links + quiz, `evaluate --agent`. Notes wale sawal 37/37, sahi tool 100% | Agent khud dobara search karta hai, isse purane false refusals khatam hue. Search result ke saath topic bhejo, taaki "is topic par quiz" sahi topic chune. Model ko saaf rule do ki facts apni jaankari se na de: pehle "capital of France" bina source ke jawab diya | Gemini free tier: 500 requests/day/model khatam, web wala run 41/45 par ruka. Ab evaluation har sawal ke baad save hota hai, aur `--outside` se kam requests lagti hain. 503 aur `fetch failed` ke liye `gemini.ts` mein 2 retries |
