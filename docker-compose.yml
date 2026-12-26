@@ -1,0 +1,15 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: notes-db
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432" # 5433 on this computer, because 5432 may already be taken
+    volumes:
+      - notes-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  notes-pgdata:
+    name: notes-pgdata # keeps the data when the container is removed
